@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Acadêmico · 6º Ano · Geografia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:       #0a0d12;
+  --bg1:      #0f1318;
+  --bg2:      #141920;
+  --bg3:      #1a2130;
+  --surface:  #1e2636;
+  --surf2:    #242d40;
+  --line:     rgba(255,255,255,0.07);
+  --line2:    rgba(255,255,255,0.13);
+  --teal:     #2dd4bf;
+  --teal-d:   #14b8a6;
+  --teal-bg:  rgba(45,212,191,0.08);
+  --teal-bg2: rgba(45,212,191,0.15);
+  --gold:     #f59e0b;
+  --gold-d:   #d97706;
+  --gold-bg:  rgba(245,158,11,0.08);
+  --gold-bg2: rgba(245,158,11,0.18);
+  --red:      #f87171;
+  --red-d:    #ef4444;
+  --red-bg:   rgba(248,113,113,0.08);
+  --red-bg2:  rgba(248,113,113,0.15);
+  --green:    #4ade80;
+  --green-bg: rgba(74,222,128,0.08);
+  --purple:   #a78bfa;
+  --purple-bg:rgba(167,139,250,0.10);
+  --text:     #e8edf5;
+  --text2:    #8896ae;
+  --text3:    #4f5e76;
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-body:    'DM Sans', system-ui, sans-serif;
+  --font-mono:    'DM Mono', monospace;
+  --r:  8px; --r2: 14px; --r3: 20px;
+}
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.025; pointer-events: none; z-index: 0;
+}
+.glow-1, .glow-2 { position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0; }
+.glow-1 { width:600px;height:600px;background:radial-gradient(circle,rgba(45,212,191,0.06) 0%,transparent 70%);top:-100px;right:-100px; }
+.glow-2 { width:500px;height:500px;background:radial-gradient(circle,rgba(245,158,11,0.05) 0%,transparent 70%);bottom:-100px;left:-100px; }
+.page { position:relative;z-index:1;max-width:1340px;margin:0 auto;padding:0 28px 60px; }
+
+/* Header */
+.header { padding:40px 0 36px;border-bottom:1px solid var(--line2);margin-bottom:40px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap; }
+.header-left { display:flex;flex-direction:column;gap:6px; }
+.eyebrow { font-family:var(--font-mono);font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:8px; }
+.eyebrow::before { content:'';width:28px;height:1px;background:var(--teal); }
+.header h1 { font-family:var(--font-display);font-size:clamp(28px,4vw,44px);font-weight:400;line-height:1.1;color:var(--text);letter-spacing:-0.5px; }
+.header h1 em { font-style:italic;color:var(--teal); }
+.header-meta { font-size:13px;color:var(--text2);margin-top:2px; }
+.header-right { display:flex;flex-direction:column;align-items:flex-end;gap:10px; }
+.timestamp { font-family:var(--font-mono);font-size:11px;color:var(--text3); }
+
+/* Section label */
+.section-label { font-family:var(--font-mono);font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text3);margin-bottom:14px;margin-top:40px;display:flex;align-items:center;gap:10px; }
+.section-label::after { content:'';flex:1;height:1px;background:var(--line); }
+
+/* KPI Grid */
+.kpi-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px; }
+.kpi-card { background:var(--surface);border:1px solid var(--line2);border-radius:var(--r2);padding:22px 22px 20px;position:relative;overflow:hidden;transition:border-color 0.2s,transform 0.2s;animation:fadeUp 0.5s both; }
+.kpi-card:hover { transform:translateY(-2px); }
+.kpi-card::before { content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:var(--r2) var(--r2) 0 0; }
+.kpi-card.teal::before   { background:linear-gradient(90deg,var(--teal),transparent); }
+.kpi-card.gold::before   { background:linear-gradient(90deg,var(--gold),transparent); }
+.kpi-card.red::before    { background:linear-gradient(90deg,var(--red),transparent); }
+.kpi-card.green::before  { background:linear-gradient(90deg,var(--green),transparent); }
+.kpi-card.purple::before { background:linear-gradient(90deg,var(--purple),transparent); }
+.kpi-icon { font-size:18px;margin-bottom:14px;display:block; }
+.kpi-label { font-size:11px;color:var(--text2);letter-spacing:0.05em;margin-bottom:8px;font-weight:500; }
+.kpi-value { font-family:var(--font-display);font-size:38px;line-height:1;font-weight:400;color:var(--text); }
+.kpi-value.teal   { color:var(--teal); }
+.kpi-value.gold   { color:var(--gold); }
+.kpi-value.red    { color:var(--red); }
+.kpi-value.green  { color:var(--green); }
+.kpi-value.purple { color:var(--purple); }
+.kpi-sub { font-size:11px;color:var(--text3);margin-top:8px; }
+
+/* Charts */
+.charts-2 { display:grid;grid-template-columns:1.2fr 0.8fr;gap:14px; }
+@media(max-width:900px){.charts-2{grid-template-columns:1fr;}}
+.card { background:var(--surface);border:1px solid var(--line2);border-radius:var(--r2);padding:24px;animation:fadeUp 0.5s both; }
+.card-header { display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:12px; }
+.card-title { font-family:var(--font-display);font-size:17px;font-weight:400;color:var(--text);letter-spacing:-0.2px; }
+.card-subtitle { font-size:11px;color:var(--text3);margin-top:2px; }
+.card-badge { font-family:var(--font-mono);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:var(--teal-bg);color:var(--teal);white-space:nowrap;border:1px solid rgba(45,212,191,0.2); }
+.card-badge.gold   { background:var(--gold-bg);color:var(--gold);border-color:rgba(245,158,11,0.2); }
+.card-badge.red    { background:var(--red-bg);color:var(--red);border-color:rgba(248,113,113,0.2); }
+.card-badge.purple { background:var(--purple-bg);color:var(--purple);border-color:rgba(167,139,250,0.25); }
+.chart-box { position:relative; }
+
+/* Distribution */
+.dist-list { display:flex;flex-direction:column;gap:14px; }
+.dist-item-top { display:flex;align-items:center;justify-content:space-between;margin-bottom:6px; }
+.dist-label { font-size:12px;color:var(--text2);display:flex;align-items:center;gap:8px; }
+.dist-dot { width:6px;height:6px;border-radius:50%;flex-shrink:0; }
+.dist-right { display:flex;align-items:center;gap:10px; }
+.dist-count { font-family:var(--font-mono);font-size:13px;font-weight:500;color:var(--text); }
+.dist-pct   { font-family:var(--font-mono);font-size:11px;color:var(--text3); }
+.dist-bar-bg   { height:5px;background:var(--bg3);border-radius:99px;overflow:hidden; }
+.dist-bar-fill { height:100%;border-radius:99px;transition:width 1s cubic-bezier(0.16,1,0.3,1); }
+
+/* Table */
+.table-wrap { overflow-x:auto;margin:0 -24px;padding:0 24px; }
+.stbl { width:100%;border-collapse:collapse;font-size:13px; }
+.stbl thead th { font-family:var(--font-mono);font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text3);padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap; }
+.stbl thead th:first-child { padding-left:0; }
+.stbl tbody tr { border-bottom:1px solid var(--line);transition:background 0.15s; }
+.stbl tbody tr:last-child { border-bottom:none; }
+.stbl tbody tr:hover { background:rgba(255,255,255,0.02); }
+.stbl td { padding:11px 10px;color:var(--text2);vertical-align:middle; }
+.stbl td:first-child { padding-left:0;color:var(--text3);font-family:var(--font-mono);font-size:11px; }
+.stbl .name-cell  { color:var(--text);font-size:13px;font-weight:500; }
+.stbl .nota-cell  { font-family:var(--font-mono);font-size:13px;font-weight:500;text-align:center;color:var(--text); }
+.stbl .media-cell { font-family:var(--font-mono);font-size:14px;font-weight:500;text-align:center; }
+.stbl .media-cell.gold   { color:var(--gold); }
+.stbl .media-cell.teal   { color:var(--teal); }
+.stbl .media-cell.red    { color:var(--red); }
+.stbl .media-cell.purple { color:var(--purple); }
+
+/* Pills */
+.pill { display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:600;letter-spacing:0.06em;padding:3px 10px;border-radius:99px; }
+.pill-star  { background:rgba(245,158,11,0.12);color:var(--gold);border:1px solid rgba(245,158,11,0.25); }
+.pill-bom   { background:rgba(45,212,191,0.10);color:var(--teal);border:1px solid rgba(45,212,191,0.22); }
+.pill-reg   { background:rgba(148,163,184,0.10);color:#94a3b8;border:1px solid rgba(148,163,184,0.2); }
+.pill-risco { background:rgba(248,113,113,0.10);color:var(--red);border:1px solid rgba(248,113,113,0.25); }
+.pill-rec   { background:rgba(167,139,250,0.12);color:var(--purple);border:1px solid rgba(167,139,250,0.28); }
+
+/* Score bar */
+.score-bar { display:flex;align-items:center;gap:7px; }
+.score-bar-bg   { flex:1;height:3px;background:var(--bg3);border-radius:99px;min-width:40px; }
+.score-bar-fill { height:100%;border-radius:99px; }
+
+/* Side lists */
+.side-list { display:flex;flex-direction:column;gap:6px; }
+.side-item { display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r);background:var(--bg2);border:1px solid var(--line);transition:border-color 0.15s; }
+.side-item:hover { border-color:var(--line2); }
+.side-rank { font-family:var(--font-display);font-size:20px;font-weight:400;color:var(--text3);min-width:28px;text-align:center; }
+.side-rank.gold   { color:var(--gold); }
+.side-rank.silver { color:#94a3b8; }
+.side-rank.bronze { color:#cd7c2f; }
+.side-name { flex:1;font-size:12px;color:var(--text);line-height:1.3; }
+.side-val { font-family:var(--font-mono);font-size:13px;font-weight:500; }
+.side-val.green  { color:var(--green); }
+.side-val.gold   { color:var(--gold); }
+.side-val.red    { color:var(--red); }
+.side-val.purple { color:var(--purple); }
+
+/* Aval rows */
+.aval-grid { display:flex;flex-direction:column;gap:14px; }
+.aval-row  { display:flex;align-items:center;gap:14px; }
+.aval-lbl  { font-size:12px;color:var(--text2);min-width:90px; }
+.aval-bar-bg   { flex:1;height:6px;background:var(--bg3);border-radius:99px;overflow:hidden; }
+.aval-bar-fill { height:100%;border-radius:99px;background:var(--teal);transition:width 1.2s cubic-bezier(0.16,1,0.3,1); }
+.aval-val { font-family:var(--font-mono);font-size:13px;font-weight:500;color:var(--teal);min-width:36px;text-align:right; }
+
+/* Filters */
+.filters-bar { display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px;background:var(--bg1);border:1px solid var(--line2);border-radius:var(--r2);padding:12px 16px; }
+.filter-group { display:flex;flex-direction:column;gap:4px; }
+.filter-group label { font-family:var(--font-mono);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text3); }
+select, input[type=text] { background:var(--bg2);border:1px solid var(--line2);color:var(--text);font-family:var(--font-body);font-size:12px;padding:6px 10px;border-radius:var(--r);cursor:pointer;outline:none;transition:border-color 0.15s;min-width:130px; }
+select:focus, input:focus { border-color:var(--teal); }
+.btn-apply { background:var(--teal);color:var(--bg);border:none;font-family:var(--font-body);font-size:12px;font-weight:600;padding:8px 18px;border-radius:var(--r);cursor:pointer;transition:opacity 0.15s,transform 0.1s;align-self:flex-end; }
+.btn-apply:hover { opacity:0.88; }
+.btn-reset { background:transparent;color:var(--text2);border:1px solid var(--line2);font-family:var(--font-body);font-size:12px;padding:7px 14px;border-radius:var(--r);cursor:pointer;align-self:flex-end; }
+.btn-reset:hover { color:var(--text); }
+
+/* Nota inputs */
+.nota-input { width:54px;text-align:center;background:var(--bg2);border:1px solid var(--line);color:var(--text);font-family:var(--font-mono);font-size:13px;padding:4px 6px;border-radius:6px;outline:none;transition:border-color 0.15s,background 0.15s; }
+.nota-input:focus { border-color:var(--teal);background:var(--bg3); }
+
+/* Recuperação input — destaque visual roxo */
+.rec-input { width:54px;text-align:center;background:rgba(167,139,250,0.06);border:1px solid rgba(167,139,250,0.3);color:var(--purple);font-family:var(--font-mono);font-size:13px;padding:4px 6px;border-radius:6px;outline:none;transition:border-color 0.15s,background 0.15s; }
+.rec-input:focus { border-color:var(--purple);background:rgba(167,139,250,0.12); }
+.rec-input:disabled { opacity:0.2;cursor:not-allowed;border-color:var(--line); }
+.rec-tag { font-family:var(--font-mono);font-size:9px;color:var(--text3); }
+
+/* Nota substituída (riscada) */
+.nota-sub { position:relative;display:inline-block; }
+.nota-sub::after { content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--red);opacity:0.6; }
+
+/* Nota nova (após recuperação) */
+.nota-nova { color:var(--purple); }
+
+/* Alert */
+.alert-banner { background:var(--red-bg2);border:1px solid rgba(248,113,113,0.25);border-radius:var(--r2);padding:14px 20px;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--red); }
+.alert-icon  { font-size:16px; }
+.alert-count { font-family:var(--font-mono);font-weight:500; }
+
+/* Rec info box */
+.rec-info { background:rgba(167,139,250,0.06);border:1px solid rgba(167,139,250,0.2);border-radius:var(--r2);padding:14px 20px;display:flex;align-items:center;gap:12px;font-size:12px;color:var(--purple);margin-bottom:20px; }
+.rec-info strong { font-family:var(--font-mono); }
+
+/* Footer */
+.footer { border-top:1px solid var(--line);padding-top:28px;margin-top:48px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text3);flex-wrap:wrap;gap:12px; }
+.footer-legend { display:flex;gap:20px;align-items:center;flex-wrap:wrap; }
+.legend-item { display:flex;align-items:center;gap:6px; }
+.legend-dot { width:6px;height:6px;border-radius:50%; }
+
+/* Animations */
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);} }
+.kpi-card:nth-child(1){animation-delay:0.05s} .kpi-card:nth-child(2){animation-delay:0.10s}
+.kpi-card:nth-child(3){animation-delay:0.15s} .kpi-card:nth-child(4){animation-delay:0.20s}
+.kpi-card:nth-child(5){animation-delay:0.25s} .kpi-card:nth-child(6){animation-delay:0.30s}
+.kpi-card:nth-child(7){animation-delay:0.35s}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--surf2)}
+
+@media print { body{background:white;color:black;} .glow-1,.glow-2,body::before{display:none;} }
+</style>
+</head>
+<body>
+<div class="glow-1"></div>
+<div class="glow-2"></div>
+<div class="page">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <span class="eyebrow">Desempenho Acadêmico · 2025</span>
+      <h1>6º Ano · <em>Geografia</em></h1>
+      <p class="header-meta">Relatório dinâmico — edite as notas diretamente na tabela · Recuperação substitui a menor nota automaticamente</p>
+    </div>
+    <div class="header-right">
+      <span class="timestamp" id="timestamp"></span>
+      <button class="btn-apply" onclick="exportCSV()">⬇ Exportar CSV</button>
+    </div>
+  </header>
+
+  <!-- FILTERS -->
+  <div class="filters-bar">
+    <div class="filter-group">
+      <label>Buscar aluno</label>
+      <input type="text" id="searchInput" placeholder="Digite o nome..." oninput="filterTable()">
+    </div>
+    <div class="filter-group">
+      <label>Status</label>
+      <select id="statusFilter" onchange="filterTable()">
+        <option value="">Todos</option>
+        <option value="Excelente">⭐ Excelente</option>
+        <option value="Bom">✔ Bom</option>
+        <option value="Regular">◉ Regular</option>
+        <option value="Recuperação">🔄 Recuperação</option>
+        <option value="Risco">✗ Abaixo da Média</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Ordenar por</label>
+      <select id="sortSelect" onchange="sortTable()">
+        <option value="num">Número</option>
+        <option value="nome">Nome</option>
+        <option value="media-desc">Maior média</option>
+        <option value="media-asc">Menor média</option>
+      </select>
+    </div>
+    <button class="btn-reset" onclick="resetFilters()">Limpar</button>
+  </div>
+
+  <!-- KPIs -->
+  <div class="section-label">indicadores gerais</div>
+  <div class="kpi-grid" id="kpiGrid">
+    <div class="kpi-card teal">
+      <span class="kpi-icon">👥</span>
+      <div class="kpi-label">Total de Alunos</div>
+      <div class="kpi-value" id="kpi-total">—</div>
+      <div class="kpi-sub">turma completa</div>
+    </div>
+    <div class="kpi-card teal">
+      <span class="kpi-icon">📊</span>
+      <div class="kpi-label">Média da Turma</div>
+      <div class="kpi-value teal" id="kpi-media">—</div>
+      <div class="kpi-sub">meta: 6,0</div>
+    </div>
+    <div class="kpi-card green">
+      <span class="kpi-icon">✓</span>
+      <div class="kpi-label">Aprovados ≥ 6,0</div>
+      <div class="kpi-value green" id="kpi-aprov">—</div>
+      <div class="kpi-sub" id="kpi-aprov-pct">—</div>
+    </div>
+    <div class="kpi-card red">
+      <span class="kpi-icon">⚠</span>
+      <div class="kpi-label">Abaixo da Média</div>
+      <div class="kpi-value red" id="kpi-risco">—</div>
+      <div class="kpi-sub" id="kpi-risco-pct">—</div>
+    </div>
+    <div class="kpi-card purple">
+      <span class="kpi-icon">🔄</span>
+      <div class="kpi-label">Em Recuperação</div>
+      <div class="kpi-value purple" id="kpi-rec">—</div>
+      <div class="kpi-sub" id="kpi-rec-aprov">—</div>
+    </div>
+    <div class="kpi-card gold">
+      <span class="kpi-icon">⭐</span>
+      <div class="kpi-label">Excelência ≥ 9,0</div>
+      <div class="kpi-value gold" id="kpi-excel">—</div>
+      <div class="kpi-sub">nota máxima</div>
+    </div>
+    <div class="kpi-card teal">
+      <span class="kpi-icon">📈</span>
+      <div class="kpi-label">Taxa de Aprovação</div>
+      <div class="kpi-value" id="kpi-taxa">—</div>
+      <div class="kpi-sub">% da turma</div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 1 -->
+  <div class="section-label">análise de desempenho</div>
+  <div class="charts-2" style="margin-bottom:14px;">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Distribuição por categoria</div>
+          <div class="card-subtitle">Inclui alunos em recuperação</div>
+        </div>
+        <span class="card-badge">5 níveis</span>
+      </div>
+      <div class="dist-list" id="distList"></div>
+      <div style="margin-top:24px;">
+        <div class="chart-box" style="height:200px;">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Médias por avaliação</div>
+          <div class="card-subtitle">vs. meta de 6,0</div>
+        </div>
+        <span class="card-badge gold">3 provas</span>
+      </div>
+      <div class="aval-grid" id="avalGrid" style="margin-bottom:24px;"></div>
+      <div class="chart-box" style="height:180px;">
+        <canvas id="avalChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 2 -->
+  <div class="charts-2" style="margin-bottom:14px;">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Histograma de notas finais</div>
+          <div class="card-subtitle">Curva de aprendizagem da turma</div>
+        </div>
+      </div>
+      <div class="chart-box" style="height:240px;">
+        <canvas id="histChart"></canvas>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card" style="flex:1;">
+        <div class="card-header">
+          <div><div class="card-title">Top 5 destaques</div></div>
+          <span class="card-badge gold">⭐ melhores</span>
+        </div>
+        <div class="side-list" id="topList"></div>
+      </div>
+      <div class="card" style="flex:1;">
+        <div class="card-header">
+          <div><div class="card-title">Atenção imediata</div></div>
+          <span class="card-badge red">⚠ risco</span>
+        </div>
+        <div class="side-list" id="riskList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INDIVIDUAL CHART -->
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Notas individuais — todos os alunos</div>
+        <div class="card-subtitle">Linha tracejada = meta 6,0 · Roxo = aprovado via recuperação</div>
+      </div>
+    </div>
+    <div class="chart-box" style="height:320px;">
+      <canvas id="indivChart"></canvas>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="section-label">tabela de alunos — edição direta</div>
+
+  <!-- Rec info -->
+  <div class="rec-info">
+    <span style="font-size:16px;">🔄</span>
+    <span>
+      A coluna <strong>Recuperação</strong> fica disponível automaticamente para alunos com média abaixo de 6,0.
+      A nota informada <strong>substitui a menor nota</strong> das três avaliações, se for maior que ela.
+      A média final é recalculada instantaneamente.
+    </span>
+  </div>
+
+  <div id="alertBanner" class="alert-banner" style="margin-bottom:14px;display:none;">
+    <span class="alert-icon">⚠</span>
+    <span><strong class="alert-count" id="alertCount"></strong> aluno(s) ainda abaixo da média após recuperação</span>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table class="stbl" id="mainTable">
+        <thead>
+          <tr>
+            <th>Nº</th>
+            <th>Nome do Aluno</th>
+            <th style="text-align:center">Verificação</th>
+            <th style="text-align:center">Trabalho 1</th>
+            <th style="text-align:center">Conceitual</th>
+            <th style="text-align:center;color:var(--purple)">Recuperação</th>
+            <th style="text-align:center">Média Final</th>
+            <th style="text-align:center">Status</th>
+            <th style="min-width:100px">Progresso</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-legend">
+      <span class="legend-item"><span class="legend-dot" style="background:var(--gold)"></span>Excelente ≥ 9,0</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--teal)"></span>Bom ≥ 7,5</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#94a3b8"></span>Regular ≥ 6,0</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--purple)"></span>Recuperação</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--red)"></span>Abaixo &lt; 6,0</span>
+    </div>
+    <span>Dashboard Acadêmico · Dados editáveis em tempo real</span>
+  </footer>
+</div>
+
+<script>
+/* ═══ DATASET ═══════════════════════════════════════════════════════════════ */
+let students = [
+  {num:1,  nome:"Alexia Sophia Xavier Dias de Faria",      v:10, t:7,  c:10, rec:null},
+  {num:2,  nome:"Antonella Barreto de Andrade",            v:8,  t:7,  c:7,  rec:null},
+  {num:3,  nome:"Beatriz Deolim de Sá Souza Marques",      v:8,  t:5,  c:6,  rec:null},
+  {num:4,  nome:"Celso Neto Matos Nobre",                  v:10, t:10, c:10, rec:null},
+  {num:5,  nome:"Davi Campos Ferreira",                    v:10, t:9,  c:10, rec:null},
+  {num:6,  nome:"Gabriel Lucas de Abreu Ribeiro",          v:10, t:7,  c:4,  rec:null},
+  {num:7,  nome:"Isabella Beatriz Paiva Silva",            v:10, t:9,  c:9,  rec:null},
+  {num:8,  nome:"Isabelle Brasil Nakai",                   v:8,  t:5,  c:5,  rec:null},
+  {num:9,  nome:"Isadora de Jesus Nóvoa Oliveira",         v:9,  t:10, c:7,  rec:null},
+  {num:10, nome:"Julia Accioly Possatto",                  v:9,  t:4,  c:3,  rec:null},
+  {num:11, nome:"Lincoln da Silva",                        v:4,  t:6,  c:2,  rec:null},
+  {num:12, nome:"Lorenzo de Sene Carpanedo",               v:10, t:9,  c:8,  rec:null},
+  {num:13, nome:"Lucas Gonçalves de Oliveira",             v:9,  t:9,  c:10, rec:null},
+  {num:14, nome:"Lucca Guazzaloca Dantas",                 v:6,  t:5,  c:6,  rec:null},
+  {num:15, nome:"Manuella Alves Santos",                   v:10, t:9,  c:9,  rec:null},
+  {num:16, nome:"Marcos Henrique Santos Nunes dos Passos", v:9,  t:6,  c:7,  rec:null},
+  {num:17, nome:"Maria Clara Climaco Procópio",            v:8,  t:5,  c:8,  rec:null},
+  {num:18, nome:"Maria Clara Medeiro Soares",              v:8,  t:0,  c:9,  rec:null},
+  {num:19, nome:"Maria Eduarda Rosendo Laco",              v:0,  t:9,  c:7,  rec:null},
+  {num:20, nome:"Maria Eduarda Tani Campos",               v:10, t:9,  c:9,  rec:null},
+  {num:21, nome:"Mariana Gomes Camacho",                   v:10, t:9,  c:6,  rec:null},
+  {num:22, nome:"Mirella Fernandes de Jesus",              v:0,  t:8,  c:8,  rec:null},
+  {num:23, nome:"Murilo Amaral Machado",                   v:10, t:8,  c:8,  rec:null},
+  {num:24, nome:"Pedro Ilco Katzor",                       v:7,  t:8,  c:2,  rec:null},
+  {num:25, nome:"Rafael Jonsson Fernandes Oliveira",       v:9,  t:9,  c:7,  rec:null},
+  {num:26, nome:"Rodrigo Texeira Duarte de Lima",          v:5,  t:1,  c:2,  rec:null},
+  {num:27, nome:"Théo Cavada Kunz Ferreira",               v:10, t:9,  c:8,  rec:null},
+  {num:28, nome:"Tom Mamede Vieira",                       v:10, t:10, c:10, rec:null},
+];
+
+/* ═══ LÓGICA DE RECUPERAÇÃO ════════════════════════════════════════════════ */
+/*
+ * mediaBase(s)  → média simples das 3 notas originais
+ * mediaFinal(s) → média com recuperação aplicada (se elegível e preenchida)
+ *
+ * Regra:
+ *   1. Calcula média base (v+t+c)/3
+ *   2. Se média base < 6 e rec não é null:
+ *      → Identifica a menor entre v, t, c
+ *      → Se rec > menor: substitui a menor pela nota de rec
+ *      → Recalcula a média com as 3 notas resultantes
+ *   3. Retorna a melhor média possível para o aluno
+ */
+function mediaBase(s) {
+  return (s.v + s.t + s.c) / 3;
+}
+
+function calcRecuperacao(s) {
+  // Retorna { notas:[v,t,c] com substituição, mediaFinal, substituiu, campoSub }
+  const mb = mediaBase(s);
+  if (mb >= 6 || s.rec === null || s.rec === '') {
+    return { notas:[s.v, s.t, s.c], mediaFinal: mb, substituiu: false, campoSub: null };
+  }
+  const rec = clamp(parseFloat(s.rec));
+  // Encontra o índice da menor nota
+  const arr = [s.v, s.t, s.c];
+  let minIdx = 0;
+  arr.forEach((n,i) => { if(n < arr[minIdx]) minIdx = i; });
+  const menorNota = arr[minIdx];
+
+  if (rec > menorNota) {
+    // Substitui
+    const novas = [...arr];
+    novas[minIdx] = rec;
+    const mf = (novas[0] + novas[1] + novas[2]) / 3;
+    const campos = ['v','t','c'];
+    return { notas: novas, mediaFinal: mf, substituiu: true, campoSub: campos[minIdx] };
+  } else {
+    // Rec não melhorou — mantém original
+    return { notas: arr, mediaFinal: mb, substituiu: false, campoSub: null };
+  }
+}
+
+function mediaFinal(s) {
+  return calcRecuperacao(s).mediaFinal;
+}
+
+function precisaRec(s) {
+  return mediaBase(s) < 6;
+}
+
+function clamp(v) { return Math.max(0, Math.min(10, +v || 0)); }
+function fmt(n)   { return n.toFixed(2).replace('.',','); }
+function fmtPct(n){ return n.toFixed(1).replace('.',',') + '%'; }
+
+function getStatus(s) {
+  const mb = mediaBase(s);
+  const mf = mediaFinal(s);
+  const rec = calcRecuperacao(s);
+  // Em recuperação: tinha média < 6, preencheu rec, e agora mf >= 6
+  if (mb < 6 && rec.substituiu && mf >= 6) return {label:'🔄 Recuperação', cls:'pill-rec', key:'Recuperação'};
+  if (mf >= 9)   return {label:'⭐ Excelente', cls:'pill-star',  key:'Excelente'};
+  if (mf >= 7.5) return {label:'✔ Bom',       cls:'pill-bom',   key:'Bom'};
+  if (mf >= 6)   return {label:'◉ Regular',   cls:'pill-reg',   key:'Regular'};
+  return               {label:'✗ Abaixo',     cls:'pill-risco', key:'Risco'};
+}
+
+function mediaColor(mf, status) {
+  if (status === 'Recuperação') return 'purple';
+  if (mf >= 9)   return 'gold';
+  if (mf >= 7.5) return 'teal';
+  if (mf >= 6)   return '';
+  return 'red';
+}
+function barColor(mf, status) {
+  if (status === 'Recuperação') return '#a78bfa';
+  if (mf >= 9)   return '#f59e0b';
+  if (mf >= 7.5) return '#2dd4bf';
+  if (mf >= 6)   return '#94a3b8';
+  return '#f87171';
+}
+
+/* ═══ TIMESTAMP ════════════════════════════════════════════════════════════ */
+function updateTime() {
+  document.getElementById('timestamp').textContent =
+    'Atualizado às ' + new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+setInterval(updateTime, 60000); updateTime();
+
+/* ═══ CHARTS ════════════════════════════════════════════════════════════════ */
+let charts = {};
+function destroyChart(id) { if(charts[id]){charts[id].destroy();delete charts[id];} }
+const CHART_DEFAULTS = {
+  color: '#8896ae',
+  plugins: { legend:{display:false}, tooltip:{
+    backgroundColor:'#1a2130', borderColor:'rgba(255,255,255,0.1)',
+    borderWidth:1, titleColor:'#e8edf5', bodyColor:'#8896ae', padding:10, cornerRadius:8,
+  }},
+};
+
+let visibleStudents = [...students];
+
+/* ═══ RENDER ALL ════════════════════════════════════════════════════════════ */
+function render() {
+  renderKPIs(); renderDist(); renderAval(); renderTopRisk(); renderAlert();
+  renderBarChart(); renderAvalChart(); renderHistChart(); renderIndivChart();
+}
+
+/* ── KPIs ── */
+function renderKPIs() {
+  const all = visibleStudents;
+  const total = all.length;
+  const mfs = all.map(s => mediaFinal(s));
+  const avg  = total ? mfs.reduce((a,b)=>a+b,0)/total : 0;
+  const aprov = mfs.filter(m=>m>=6).length;
+  const risco = mfs.filter(m=>m<6).length;
+  const excel = mfs.filter(m=>m>=9).length;
+  const taxa  = total ? aprov/total*100 : 0;
+  const emRec = all.filter(s=>precisaRec(s)).length;
+  const recAprov = all.filter(s=>{
+    const st = getStatus(s);
+    return st.key === 'Recuperação';
+  }).length;
+
+  document.getElementById('kpi-total').textContent = total;
+  document.getElementById('kpi-media').textContent = fmt(avg);
+  document.getElementById('kpi-aprov').textContent = aprov;
+  document.getElementById('kpi-aprov-pct').textContent = fmtPct(taxa) + ' da turma';
+  document.getElementById('kpi-risco').textContent = risco;
+  document.getElementById('kpi-risco-pct').textContent = total ? fmtPct(risco/total*100) + ' da turma' : '—';
+  document.getElementById('kpi-excel').textContent = excel;
+  document.getElementById('kpi-taxa').textContent = fmtPct(taxa);
+  document.getElementById('kpi-rec').textContent = emRec;
+  document.getElementById('kpi-rec-aprov').textContent = recAprov > 0 ? `${recAprov} aprovado(s) pela rec.` : 'aguardando notas';
+}
+
+/* ── Distribution ── */
+function renderDist() {
+  const all = visibleStudents;
+  const total = all.length || 1;
+  const cats = [
+    {key:'Excelente',    label:'Excelente',    color:'#f59e0b'},
+    {key:'Bom',          label:'Bom',          color:'#2dd4bf'},
+    {key:'Regular',      label:'Regular',      color:'#94a3b8'},
+    {key:'Recuperação',  label:'Recuperação',  color:'#a78bfa'},
+    {key:'Risco',        label:'Abaixo da Média', color:'#f87171'},
+  ];
+  const counts = {};
+  all.forEach(s => { const k = getStatus(s).key; counts[k]=(counts[k]||0)+1; });
+  document.getElementById('distList').innerHTML = cats.map(c => {
+    const n = counts[c.key]||0, pct = n/total*100;
+    return `<div class="dist-item">
+      <div class="dist-item-top">
+        <span class="dist-label"><span class="dist-dot" style="background:${c.color}"></span>${c.label}</span>
+        <div class="dist-right">
+          <span class="dist-count">${n}</span>
+          <span class="dist-pct">${pct.toFixed(0)}%</span>
+        </div>
+      </div>
+      <div class="dist-bar-bg"><div class="dist-bar-fill" style="width:${pct}%;background:${c.color}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+/* ── Aval mini ── */
+function renderAval() {
+  const all = visibleStudents;
+  const N = all.length || 1;
+  const avgV = all.reduce((s,x)=>s+x.v,0)/N;
+  const avgT = all.reduce((s,x)=>s+x.t,0)/N;
+  const avgC = all.reduce((s,x)=>s+x.c,0)/N;
+  const avgM = all.map(s=>mediaFinal(s)).reduce((a,b)=>a+b,0)/N;
+  const rows = [
+    {lbl:'Verificação', val:avgV},
+    {lbl:'Trabalho 1',  val:avgT},
+    {lbl:'Conceitual',  val:avgC},
+    {lbl:'Média Final', val:avgM},
+  ];
+  document.getElementById('avalGrid').innerHTML = rows.map(r =>
+    `<div class="aval-row">
+      <span class="aval-lbl">${r.lbl}</span>
+      <div class="aval-bar-bg"><div class="aval-bar-fill" style="width:${r.val*10}%"></div></div>
+      <span class="aval-val">${fmt(r.val)}</span>
+    </div>`
+  ).join('');
+}
+
+/* ── Top / Risk ── */
+function renderTopRisk() {
+  const sorted = [...visibleStudents].sort((a,b)=>mediaFinal(b)-mediaFinal(a));
+  const top5 = sorted.slice(0,5);
+  const risk = sorted.filter(s=>mediaFinal(s)<6).reverse().slice(0,5);
+  const rankCls = i => i===0?'gold':i===1?'silver':i===2?'bronze':'';
+
+  document.getElementById('topList').innerHTML = top5.map((s,i) => {
+    const st = getStatus(s);
+    const vc = st.key==='Recuperação'?'purple':'gold';
+    return `<div class="side-item">
+      <span class="side-rank ${rankCls(i)}">${i+1}</span>
+      <span class="side-name">${s.nome}</span>
+      <span class="side-val ${vc}">${fmt(mediaFinal(s))}</span>
+    </div>`;
+  }).join('') || '<p style="color:var(--text3);font-size:12px;">—</p>';
+
+  document.getElementById('riskList').innerHTML = risk.map(s =>
+    `<div class="side-item">
+      <span class="side-rank" style="color:var(--red);font-size:13px;">!</span>
+      <span class="side-name">${s.nome}</span>
+      <span class="side-val red">${fmt(mediaFinal(s))}</span>
+    </div>`
+  ).join('') || '<p style="color:var(--text3);font-size:12px;padding:8px 0">Nenhum aluno em risco.</p>';
+}
+
+/* ── Alert ── */
+function renderAlert() {
+  const count = visibleStudents.filter(s=>mediaFinal(s)<6).length;
+  const el = document.getElementById('alertBanner');
+  if(count>0){ el.style.display='flex'; document.getElementById('alertCount').textContent=count; }
+  else el.style.display='none';
+}
+
+/* ═══ TABLE ══════════════════════════════════════════════════════════════════ */
+let sortedStudents = [...students];
+
+function renderTable() {
+  const search  = document.getElementById('searchInput').value.toLowerCase();
+  const statusF = document.getElementById('statusFilter').value;
+
+  visibleStudents = sortedStudents.filter(s => {
+    const st = getStatus(s);
+    const matchName   = s.nome.toLowerCase().includes(search);
+    const matchStatus = !statusF || st.key === statusF;
+    return matchName && matchStatus;
+  });
+
+  renderKPIs(); renderDist(); renderAval(); renderTopRisk(); renderAlert();
+  renderBarChart(); renderAvalChart(); renderHistChart(); renderIndivChart();
+
+  document.getElementById('tableBody').innerHTML = visibleStudents.map(s => {
+    const rec   = calcRecuperacao(s);
+    const mf    = rec.mediaFinal;
+    const st    = getStatus(s);
+    const mc    = mediaColor(mf, st.key);
+    const bc    = barColor(mf, st.key);
+    const emRec = precisaRec(s);
+
+    // Mostrar notas com destaque visual na nota substituída
+    const campos = ['v','t','c'];
+    const nomesC = ['Verificação','Trabalho 1','Conceitual'];
+    const notaCells = campos.map((campo, i) => {
+      const val = s[campo];
+      const foiSub = rec.substituiu && rec.campoSub === campo;
+      const novaVal = foiSub ? rec.notas[i] : null;
+      return `<td class="nota-cell" style="text-align:center">
+        <input class="nota-input" type="number" min="0" max="10" step="0.5"
+          value="${val}" onchange="updateNota(${s.num},'${campo}',this.value)"
+          title="${nomesC[i]}">
+        ${foiSub ? `<br><span style="font-family:var(--font-mono);font-size:9px;color:var(--purple)" title="Substituído pela recuperação">↑ ${fmt(novaVal)}</span>` : ''}
+      </td>`;
+    }).join('');
+
+    // Célula de recuperação
+    const recCell = emRec
+      ? `<td style="text-align:center">
+          <input class="rec-input" type="number" min="0" max="10" step="0.5"
+            value="${s.rec !== null ? s.rec : ''}"
+            placeholder="—"
+            onchange="updateRec(${s.num}, this.value)"
+            title="Nota de recuperação — substitui a menor nota">
+        </td>`
+      : `<td style="text-align:center;color:var(--text3);font-family:var(--font-mono);font-size:12px;">—</td>`;
+
+    return `<tr>
+      <td>${s.num}</td>
+      <td class="name-cell">${s.nome}</td>
+      ${notaCells}
+      ${recCell}
+      <td class="media-cell ${mc}">${fmt(mf)}${rec.substituiu?'<span style="font-size:9px;margin-left:3px">↑</span>':''}</td>
+      <td style="text-align:center"><span class="pill ${st.cls}">${st.label}</span></td>
+      <td>
+        <div class="score-bar">
+          <div class="score-bar-bg">
+            <div class="score-bar-fill" style="width:${mf*10}%;background:${bc}"></div>
+          </div>
+          <span style="font-family:var(--font-mono);font-size:10px;color:var(--text3);min-width:28px;text-align:right">${(mf*10).toFixed(0)}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function updateNota(num, field, val) {
+  const s = students.find(x=>x.num===num);
+  if(s){ s[field] = clamp(parseFloat(val)); sortAndRender(); }
+}
+
+function updateRec(num, val) {
+  const s = students.find(x=>x.num===num);
+  if(!s) return;
+  if(val === '' || val === null) { s.rec = null; }
+  else { s.rec = clamp(parseFloat(val)); }
+  sortAndRender();
+}
+
+/* ═══ SORT / FILTER ═════════════════════════════════════════════════════════ */
+function sortTable() {
+  const v = document.getElementById('sortSelect').value;
+  sortedStudents = [...students];
+  if(v==='nome')       sortedStudents.sort((a,b)=>a.nome.localeCompare(b.nome));
+  if(v==='media-desc') sortedStudents.sort((a,b)=>mediaFinal(b)-mediaFinal(a));
+  if(v==='media-asc')  sortedStudents.sort((a,b)=>mediaFinal(a)-mediaFinal(b));
+  renderTable();
+}
+function filterTable() { renderTable(); }
+function resetFilters() {
+  document.getElementById('searchInput').value='';
+  document.getElementById('statusFilter').value='';
+  document.getElementById('sortSelect').value='num';
+  sortedStudents=[...students];
+  renderTable();
+}
+function sortAndRender() { sortTable(); }
+
+/* ═══ CHARTS ════════════════════════════════════════════════════════════════ */
+function renderBarChart() {
+  const cats   = ['Excelente','Bom','Regular','Recuperação','Abaixo'];
+  const colors = ['#f59e0b','#2dd4bf','#94a3b8','#a78bfa','#f87171'];
+  const keys   = ['Excelente','Bom','Regular','Recuperação','Risco'];
+  const counts = {};
+  visibleStudents.forEach(s => { const k=getStatus(s).key; counts[k]=(counts[k]||0)+1; });
+  const data = keys.map(k=>counts[k]||0);
+  destroyChart('bar');
+  charts.bar = new Chart(document.getElementById('barChart'),{
+    type:'bar',
+    data:{labels:cats, datasets:[{
+      data, backgroundColor:colors.map(c=>c+'cc'),
+      borderColor:colors, borderWidth:1.5, borderRadius:6, borderSkipped:false,
+    }]},
+    options:{...CHART_DEFAULTS, responsive:true, maintainAspectRatio:false,
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8896ae',font:{size:10}}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8896ae',font:{size:11},stepSize:1},min:0},
+      },
+      plugins:{...CHART_DEFAULTS.plugins},
+    }
+  });
+}
+
+function renderAvalChart() {
+  const all = visibleStudents;
+  const N = all.length || 1;
+  const avgs = [
+    all.reduce((s,x)=>s+x.v,0)/N,
+    all.reduce((s,x)=>s+x.t,0)/N,
+    all.reduce((s,x)=>s+x.c,0)/N,
+  ];
+  destroyChart('aval');
+  charts.aval = new Chart(document.getElementById('avalChart'),{
+    type:'bar',
+    data:{labels:['Verificação','Trabalho 1','Conceitual'], datasets:[
+      {label:'Média',data:avgs,backgroundColor:'#2dd4bf66',borderColor:'#2dd4bf',borderWidth:1.5,borderRadius:6,borderSkipped:false},
+      {label:'Meta', data:[6,6,6],type:'line',borderColor:'#f59e0b',borderDash:[5,4],borderWidth:1.5,pointRadius:0,backgroundColor:'transparent'},
+    ]},
+    options:{...CHART_DEFAULTS, responsive:true, maintainAspectRatio:false,
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8896ae',font:{size:11}}},
+        y:{min:0,max:10,grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8896ae',font:{size:11},stepSize:2}},
+      },
+      plugins:{...CHART_DEFAULTS.plugins,legend:{display:false}},
+    }
+  });
+}
+
+function renderHistChart() {
+  const bins = Array(10).fill(0);
+  visibleStudents.forEach(s => { bins[Math.min(9,Math.floor(mediaFinal(s)))]++; });
+  const labels = ['0–1','1–2','2–3','3–4','4–5','5–6','6–7','7–8','8–9','9–10'];
+  const colors = bins.map((_,i)=>i<6?'#f87171aa':i<8?'#2dd4bf99':'#f59e0bcc');
+  const bColors= bins.map((_,i)=>i<6?'#f87171':i<8?'#2dd4bf':'#f59e0b');
+  destroyChart('hist');
+  charts.hist = new Chart(document.getElementById('histChart'),{
+    type:'bar',
+    data:{labels, datasets:[{data:bins,backgroundColor:colors,borderColor:bColors,borderWidth:1.5,borderRadius:5,borderSkipped:false}]},
+    options:{...CHART_DEFAULTS, responsive:true, maintainAspectRatio:false,
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8896ae',font:{size:10}}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8896ae',font:{size:11},stepSize:1},min:0},
+      },
+      plugins:{...CHART_DEFAULTS.plugins},
+    }
+  });
+}
+
+function renderIndivChart() {
+  const sorted = [...visibleStudents].sort((a,b)=>mediaFinal(b)-mediaFinal(a));
+  const labels = sorted.map(s=>s.nome.split(' ')[0]+' '+s.nome.split(' ').slice(-1)[0]);
+  const medias = sorted.map(s=>+mediaFinal(s).toFixed(2));
+  const sts    = sorted.map(s=>getStatus(s).key);
+  const colors = sorted.map((s,i)=>barColor(medias[i],sts[i])+'bb');
+  const bcolors= sorted.map((s,i)=>barColor(medias[i],sts[i]));
+  destroyChart('indiv');
+  charts.indiv = new Chart(document.getElementById('indivChart'),{
+    type:'bar',
+    data:{labels, datasets:[
+      {label:'Média Final',data:medias,backgroundColor:colors,borderColor:bcolors,borderWidth:1.2,borderRadius:4,borderSkipped:false},
+      {label:'Meta',data:Array(sorted.length).fill(6),type:'line',borderColor:'#f59e0b',borderDash:[5,4],borderWidth:1.5,pointRadius:0,backgroundColor:'transparent'},
+    ]},
+    options:{...CHART_DEFAULTS, responsive:true, maintainAspectRatio:false,
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8896ae',font:{size:9},maxRotation:45}},
+        y:{min:0,max:10,grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8896ae',font:{size:11},stepSize:2}},
+      },
+      plugins:{...CHART_DEFAULTS.plugins,legend:{display:false},
+        tooltip:{...CHART_DEFAULTS.plugins.tooltip,
+          callbacks:{label:ctx=>{
+            const s=sorted[ctx.dataIndex];
+            const r=calcRecuperacao(s);
+            let txt=`Média: ${fmt(ctx.parsed.y)}`;
+            if(r.substituiu) txt+=` (via recuperação)`;
+            return txt;
+          }}
+        }
+      },
+    }
+  });
+}
+
+/* ═══ EXPORT CSV ════════════════════════════════════════════════════════════ */
+function exportCSV() {
+  const rows = [['Nº','Nome','Verificação','Trabalho 1','Conceitual','Recuperação','Nota Subst.','Média Final','Status']];
+  students.forEach(s => {
+    const rec = calcRecuperacao(s);
+    const st  = getStatus(s);
+    const campoNomes = {v:'Verificação',t:'Trabalho 1',c:'Conceitual'};
+    rows.push([
+      s.num, s.nome, s.v, s.t, s.c,
+      s.rec !== null ? s.rec : '',
+      rec.substituiu ? campoNomes[rec.campoSub] : '',
+      fmt(rec.mediaFinal), st.key
+    ]);
+  });
+  const csv = rows.map(r=>r.join(';')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download='desempenho_6ano_geo_2025.csv'; a.click();
+}
+
+/* ═══ INIT ══════════════════════════════════════════════════════════════════ */
+sortedStudents = [...students];
+render();
+renderTable();
+</script>
+</body>
+</html>
